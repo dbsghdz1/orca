@@ -199,7 +199,7 @@ export function isFilePathCodeSpan(code: string): boolean {
   }
   const name = path.slice(0, dot)
   const ext = path.slice(dot + 1).toLowerCase()
-  if (/[^\w.@+-]/.test(name)) {
+  if (/[^\p{L}\p{M}\p{N}_.@+-]/u.test(name)) {
     return false
   }
   return EXTENSION_SET.has(ext)
