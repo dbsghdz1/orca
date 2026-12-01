@@ -190,4 +190,21 @@ describe('the editor document, from markdown and back', () => {
       'See [https://example.com/**docs**](https://example.com/docs) for more.'
     )
   })
+
+  it('links a bare URL without the sentence punctuation or unopened parenthesis after it', () => {
+    const markdown = [
+      'Read https://example.com/docs.',
+      '(see https://example.com/setup), then https://example.com/next!',
+      'https://en.wikipedia.org/wiki/Orca_(disambiguation)'
+    ].join('\n\n')
+    const { scope, editor } = surface(markdown)
+
+    expect([...editor.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      'https://example.com/docs',
+      'https://example.com/setup',
+      'https://example.com/next',
+      'https://en.wikipedia.org/wiki/Orca_(disambiguation)'
+    ])
+    expect(currentMarkdown(scope)).toBe(markdown)
+  })
 })

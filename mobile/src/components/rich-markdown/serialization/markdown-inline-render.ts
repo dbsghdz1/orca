@@ -66,6 +66,21 @@ function isInsideWord(text: string, start: number, token: string): boolean {
   )
 }
 
+function bareUrlEnd(url: string): number {
+  let end = url.length
+  while (end > 0) {
+    const char = url[end - 1]!
+    const kept = url.slice(0, end)
+    const isProse =
+      char === ')' ? kept.split(')').length > kept.split('(').length : '.,:!?'.includes(char)
+    if (!isProse) {
+      break
+    }
+    end--
+  }
+  return end
+}
+
 // Build global exec regex per recursive call: shared lastIndex would leak between nested parses. Escape text between recognized inline forms.
 // Table cells and list items opt in to attribute-free `<br>` tokens, the only way they hold a line break.
 export function renderInline(text: string, allowLineBreaks = false, linkBareUrls = true): string {
@@ -98,10 +113,12 @@ export function renderInline(text: string, allowLineBreaks = false, linkBareUrls
     } else if (link && isSafeUrl(link[2])) {
       output += `<a href="${escapeAttr(link[2]!)}">${renderInline(link[1]!, allowLineBreaks, false)}</a>`
     } else if (/^https?:\/\//i.test(token)) {
-      const href = escapeAttr(token)
+      const url = token.slice(0, bareUrlEnd(token))
+      pattern.lastIndex = match.index + url.length
+      const href = escapeAttr(url)
       output += linkBareUrls
-        ? `<a href="${href}" ${BARE_URL_LINK_ATTRIBUTE}="${href}">${escapeHtml(token)}</a>`
-        : escapeHtml(token)
+        ? `<a href="${href}" ${BARE_URL_LINK_ATTRIBUTE}="${href}">${escapeHtml(url)}</a>`
+        : escapeHtml(url)
     } else if (token.startsWith('`')) {
       codeSpans ??= createRawMarkdownCodeSpanScanner(text)
       const spanEnd = codeSpans.findSpanEnd(match.index)
