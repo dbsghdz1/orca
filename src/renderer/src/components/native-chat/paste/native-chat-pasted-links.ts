@@ -34,7 +34,8 @@ function markdownLink(label: string, href: string): string {
   return `[${escapedLabel}](${destination})`
 }
 
-const WORD_CHAR = /[\p{L}\p{N}_]/u
+const WORD_CHAR =
+  /(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}])[\p{L}\p{N}_]/u
 // Total characters label searches may pass over in one paste; short labels that only occur inside words would otherwise rescan the text per anchor.
 const MAX_SEARCHED_CHARS = 2 * 1024 * 1024
 
