@@ -3,7 +3,7 @@ import { renderInline } from './markdown-inline-render'
 import { renderListItems } from './markdown-list-render'
 import { parseListTree } from './markdown-list-parse'
 import { closesFence, openingFence } from './markdown-code-fence'
-import { isTableSeparator, splitTableRow } from './markdown-table-rows'
+import { isTableSeparator, splitTableRow, tableColumnAlign } from './markdown-table-rows'
 import { blockMarkdown } from './html-block-markdown'
 import type { RichMarkdownEditorScope } from '../document/document-scope'
 
@@ -91,6 +91,7 @@ export function markdownToHtml(
       isTableSeparator(lines[index + 1] ?? '')
     ) {
       const headers = splitTableRow(line)
+      const aligns = splitTableRow(lines[index + 1] ?? '').map(tableColumnAlign)
       index += 2
       const rows: string[][] = []
       while (
@@ -101,11 +102,13 @@ export function markdownToHtml(
         rows.push(splitTableRow(lines[index] ?? ''))
         index += 1
       }
-      const head = headers.map((cell) => `<th>${renderInline(cell, true)}</th>`).join('')
+      const cell = (tag: 'th' | 'td', text: string, column: number) =>
+        `<${tag}${aligns[column] ? ` style="text-align: ${aligns[column]}"` : ''}>${renderInline(text, true)}</${tag}>`
+      const head = headers.map((text, column) => cell('th', text, column)).join('')
       const body = rows
         .map(
           (row) =>
-            `<tr>${headers.map((_, cellIndex) => `<td>${renderInline(row[cellIndex] ?? '', true)}</td>`).join('')}</tr>`
+            `<tr>${headers.map((_, column) => cell('td', row[column] ?? '', column)).join('')}</tr>`
         )
         .join('')
       html.push(`<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`)

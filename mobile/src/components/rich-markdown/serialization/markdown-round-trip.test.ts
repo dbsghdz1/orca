@@ -127,6 +127,20 @@ describe('the editor document, from markdown and back', () => {
     expect(render('- ok')).toBe('<ul><li><p>ok</p></li></ul>')
   })
 
+  it("keeps a table's column alignment through the round trip", () => {
+    const markdown = [
+      '| Item | Count | Note | Plain |',
+      '| :--- | ---: | :---: | --- |',
+      '| a | 12 | ok | x |'
+    ].join('\n')
+    const { scope, editor } = surface(markdown)
+
+    expect(currentMarkdown(scope)).toBe(markdown)
+    expect(
+      Array.from(editor.querySelectorAll<HTMLElement>('td'), (cell) => cell.style.textAlign)
+    ).toEqual(['left', 'right', 'center', ''])
+  })
+
   it('round-trips a table cell that holds a pipe, and the backslash that hid it', () => {
     // Escape cell backslashes before pipes so literal pipe remains distinct from row separator.
     const markdown = ['| a \\| b | c\\\\d |', '| --- | --- |', '| 1 \\| 2 | 3 |'].join('\n')

@@ -1,5 +1,5 @@
 import { codeBlockMarkdown } from './html-code-block-markdown'
-import { escapeTableCell } from './markdown-table-rows'
+import { escapeTableCell, tableSeparatorCell } from './markdown-table-rows'
 import {
   inlineChildren,
   inlineMarkdown,
@@ -188,7 +188,9 @@ export function blockMarkdown(node: Node): string {
       Array.from(row.children).map((cell) => escapeTableCell(tableCellMarkdown(cell)))
     const headers = cellsFor(rows[0]!)
     const bodyRows = rows.slice(1).map(cellsFor)
-    const separator = headers.map(() => '---').join(' | ')
+    const separator = Array.from(rows[0]!.children, (cell) =>
+      tableSeparatorCell(cell instanceof HTMLElement ? cell.style.textAlign : '')
+    ).join(' | ')
     const body = bodyRows.length
       ? `\n${bodyRows.map((row) => `| ${row.join(' | ')} |`).join('\n')}`
       : ''

@@ -55,3 +55,15 @@ export function isTableSeparator(line: string): boolean {
   const cells = splitTableRow(line)
   return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))
 }
+
+export function tableColumnAlign(separatorCell: string): 'left' | 'center' | 'right' | '' {
+  const left = separatorCell.startsWith(':')
+  const right = separatorCell.endsWith(':')
+  return left && right ? 'center' : left ? 'left' : right ? 'right' : ''
+}
+
+const SEPARATOR_CELLS: Record<string, string> = { left: ':---', center: ':---:', right: '---:' }
+
+export function tableSeparatorCell(align: string): string {
+  return SEPARATOR_CELLS[align] ?? '---'
+}
