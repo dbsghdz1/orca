@@ -33,6 +33,7 @@ const tabIdSchema = lazyZodSchema(() => z.number().int().nonnegative())
 const tabDetailsSchema = lazyZodSchema(() => z.object({ tabId: tabIdSchema.optional() }).loose())
 const colorSchema = lazyZodSchema(() => z.union([z.string(), z.array(z.number())]))
 const UNSET_COLOR: BrowserExtensionColor = [0, 0, 0, 0]
+const MAX_BADGE_TEXT_BYTES = 100
 
 /** A tabId must name a tab the caller can reach; omitted means the global value. */
 function scopeTab(caller: BrowserExtensionCaller, tabId: number | undefined): number | null {
@@ -166,9 +167,16 @@ function createActionNamespace(): BrowserExtensionNamespace {
       ),
       setBadgeText: defineBrowserExtensionMethod(
         z.tuple([tabDetailsSchema.extend({ text: z.string().nullable().optional() })]),
-        (caller, { text, tabId }) =>
+        (caller, { text, tabId }) => {
+          const bytes = Buffer.byteLength(text ?? '')
+          if (bytes > MAX_BADGE_TEXT_BYTES) {
+            throw new BrowserExtensionApiError(
+              `Badge text size is ${bytes} bytes which exceeds the limit of ${MAX_BADGE_TEXT_BYTES} bytes.`
+            )
+          }
           // Why: Chrome clears a tab's text with null/undefined but keeps '' as an explicit value.
           setDetail(caller, 'badgeText', text ?? (tabId === undefined ? '' : null), tabId)
+        }
       ),
       getBadgeText: defineBrowserExtensionMethod(
         z.tuple([tabDetailsSchema.optional()]),
