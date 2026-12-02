@@ -28,7 +28,7 @@ export function markdownFrontMatterInner(frontMatter: FrontMatter | null): strin
   return (
     frontMatter?.raw
       .replace(/^\uFEFF?(?:---|\+\+\+)\r?\n/, '')
-      .replace(/\r?\n(?:---|\+\+\+)\r?\n?$/, '')
+      .replace(/(?:^|\r?\n)(?:---|\+\+\+)\r?\n?$/, '')
       .trim() ?? ''
   )
 }
