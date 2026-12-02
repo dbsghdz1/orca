@@ -135,7 +135,7 @@ function parseUrl(candidate: string): URL | null {
 export function classifyHost(hostname: string): HostKind {
   // Accept both Node-bracketed and bare IPv6 hostnames.
   const lower = hostname.toLowerCase().replace(/^\[|\]$/g, '')
-  if (lower === 'localhost' || lower === '127.0.0.1' || lower === '::1') {
+  if (lower === 'localhost' || lower === '::1' || (isIpv4(lower) && lower.startsWith('127.'))) {
     return 'loopback'
   }
   if (isIpv4(lower)) {
