@@ -63,9 +63,9 @@ function getDetails(
   )
 }
 
-function requireColor(input: unknown): BrowserExtensionColor {
+function requireColor(input: unknown, allowTransparent = true): BrowserExtensionColor {
   const color = parseBrowserExtensionColor(input)
-  if (!color) {
+  if (!color || (!allowTransparent && color[3] === 0)) {
     throw new BrowserExtensionApiError('The color specification could not be parsed.')
   }
   return color
@@ -186,7 +186,7 @@ function createActionNamespace(): BrowserExtensionNamespace {
       setBadgeTextColor: defineBrowserExtensionMethod(
         z.tuple([tabDetailsSchema.extend({ color: colorSchema })]),
         (caller, { color, tabId }) =>
-          setDetail(caller, 'badgeTextColor', requireColor(color), tabId)
+          setDetail(caller, 'badgeTextColor', requireColor(color, false), tabId)
       ),
       getBadgeTextColor: defineBrowserExtensionMethod(
         z.tuple([tabDetailsSchema.optional()]),
