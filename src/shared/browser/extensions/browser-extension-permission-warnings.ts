@@ -82,13 +82,17 @@ export type BrowserExtensionHostWarning =
   | { kind: 'sites'; hosts: string[] }
   | null
 
+function webHostPatterns(patterns: string[]): string[] {
+  return patterns.filter((pattern) => !pattern.startsWith('file:'))
+}
+
 export function browserExtensionHostWarning(
   hostPermissions: string[]
 ): BrowserExtensionHostWarning {
-  if (hostPermissions.length === 0) {
+  const labels = webHostPatterns(hostPermissions).map(browserExtensionHostLabel)
+  if (labels.length === 0) {
     return null
   }
-  const labels = hostPermissions.map(browserExtensionHostLabel)
   if (labels.includes(null)) {
     return { kind: 'allSites' }
   }
@@ -125,7 +129,7 @@ export function newBrowserExtensionWarnings(
   const hostPermissions =
     grantedHosts?.kind === 'allSites'
       ? []
-      : candidate.hostPermissions.filter((pattern) => {
+      : webHostPatterns(candidate.hostPermissions).filter((pattern) => {
           const label = browserExtensionHostLabel(pattern)
           return label === null || !grantedHosts?.hosts.includes(label)
         })
