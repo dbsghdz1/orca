@@ -14,4 +14,19 @@ describe('pair-confirm server name', () => {
     expect(pairConfirmServerName(code)).toBe('Build server')
     expect(keepPairConfirmServerName('/h/host?server=x')).toBe('/h/host?server=x')
   })
+
+  it('shortens a long name without leaving half an emoji at its end', () => {
+    const code = 'orca://pair?code=long-name'
+    const name = `${'a'.repeat(79)}😀 build server`
+    keepPairConfirmServerName(
+      `/pair-confirm?code=${encodeURIComponent(code)}&server=${encodeURIComponent(name)}`
+    )
+    expect(pairConfirmServerName(code)).toBe('a'.repeat(79))
+
+    const plain = 'b'.repeat(120)
+    keepPairConfirmServerName(
+      `/pair-confirm?code=${encodeURIComponent(code)}&server=${encodeURIComponent(plain)}`
+    )
+    expect(pairConfirmServerName(code)).toBe('b'.repeat(80))
+  })
 })
