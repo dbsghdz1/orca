@@ -104,11 +104,13 @@ export function describeBrowserExtensionAccess(
   hostPermissions: string[],
   t?: Translate
 ): string[] {
+  const warnings = permissions
+    .filter((permission) => unsupportedBrowserExtensionFeatures([permission]).length === 0)
+    .map(browserExtensionPermissionWarning)
   const messages = [
     hostMessage(hostPermissions, t),
-    ...permissions
-      .filter((permission) => unsupportedBrowserExtensionFeatures([permission]).length === 0)
-      .map(browserExtensionPermissionWarning)
+    ...warnings
+      .filter((warning) => warning !== 'history' || !warnings.includes('historyWrite'))
       .map((warning) => (warning ? permissionMessage(warning, t) : null))
   ]
   return [...new Set(messages.filter((message): message is string => message !== null))]
