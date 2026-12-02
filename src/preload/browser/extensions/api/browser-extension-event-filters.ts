@@ -38,7 +38,8 @@ const matchesUrlFilter = (rawUrl: string, filter: unknown): boolean => {
     urlEquals: (value) => plain === value,
     urlPrefix: (value) => plain.startsWith(value),
     urlSuffix: (value) => plain.endsWith(value),
-    urlMatches: (value) => new RegExp(value).test(plain)
+    urlMatches: (value) => new RegExp(value).test(plain),
+    originAndPathMatches: (value) => new RegExp(value).test(`${url.origin}${path}`)
   }
   for (const [key, value] of Object.entries(filter)) {
     if (key === 'schemes' && Array.isArray(value) && !value.includes(url.protocol.slice(0, -1))) {
