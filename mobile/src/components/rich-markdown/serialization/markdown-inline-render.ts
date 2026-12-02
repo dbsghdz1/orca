@@ -70,7 +70,7 @@ function isInsideWord(text: string, start: number, token: string): boolean {
 // Table cells and list items opt in to attribute-free `<br>` tokens, the only way they hold a line break.
 export function renderInline(text: string, allowLineBreaks = false, linkBareUrls = true): string {
   const pattern =
-    /(!\[[^\]]*\]\([^)]+\)|`+|~~[^~]+~~|\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|_[^_\n]+_|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s<]+|<[bB][rR][ \t]*\/?>)/g
+    /(!\[[^\]]*\]\((?:[^()]|\([^()]*\))+\)|`+|~~[^~]+~~|\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|_[^_\n]+_|\[[^\]]+\]\((?:[^()]|\([^()]*\))+\)|https?:\/\/[^\s<]+|<[bB][rR][ \t]*\/?>)/g
   let codeSpans: MarkdownCodeSpanScanner | undefined
   let output = ''
   let lastIndex = 0
@@ -89,8 +89,8 @@ export function renderInline(text: string, allowLineBreaks = false, linkBareUrls
       continue
     }
     output += escapeHtml(text.slice(lastIndex, match.index))
-    const image = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/)
-    const link = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+    const image = token.match(/^!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+)\)$/)
+    const link = token.match(/^\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)$/)
     if (token.startsWith('<')) {
       output += allowLineBreaks ? '<br />' : escapeHtml(token)
     } else if (image && isSafeUrl(image[2])) {

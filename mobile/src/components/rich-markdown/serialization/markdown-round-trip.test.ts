@@ -163,6 +163,24 @@ describe('the editor document, from markdown and back', () => {
     expect(currentMarkdown(scope)).toBe(markdown)
   })
 
+  it('keeps the whole address of a link or image whose address holds parentheses', () => {
+    const markdown = [
+      'See [Orca](https://en.wikipedia.org/wiki/Orca_(disambiguation)) and [the page](app/(marketing)/page.tsx).',
+      '![shot](https://example.com/shots/home_(dark).png)'
+    ].join('\n\n')
+    const { scope, editor } = surface(markdown)
+
+    expect([...editor.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      'https://en.wikipedia.org/wiki/Orca_(disambiguation)',
+      'app/(marketing)/page.tsx'
+    ])
+    expect(editor.querySelector('img')?.getAttribute('src')).toBe(
+      'https://example.com/shots/home_(dark).png'
+    )
+    expect(editor.querySelector('p')?.textContent).toBe('See Orca and the page.')
+    expect(currentMarkdown(scope)).toBe(markdown)
+  })
+
   it('writes a bare URL back as it was read, not as a link to itself', () => {
     const markdown = [
       'See https://example.com/docs for more.',
