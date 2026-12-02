@@ -100,7 +100,9 @@ const matchesPattern = (pattern: unknown, rawUrl: string): boolean => {
       ? host === wanted.slice(2) || host.endsWith(wanted.slice(1))
       : host === wanted)
   const escaped = wantPath.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*')
-  return schemeOk && hostOk && new RegExp(`^${escaped}$`).test(`${url.pathname}${url.search}`)
+  const path = `${url.pathname}${url.search}`
+  const pathOk = wantPath === `${path}/*` || new RegExp(`^${escaped}$`).test(path)
+  return schemeOk && hostOk && pathOk
 }
 const passesRequestFilter = (args: unknown[], filter: unknown): boolean => {
   const details = args[0]
