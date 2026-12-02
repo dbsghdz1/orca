@@ -50,8 +50,8 @@ export function originPatternCovers(granted: string, requested: string): boolean
   if (!g || !r) {
     return false
   }
-  const [, gScheme, gHost = '', gPath] = g
-  const [, rScheme, rHost = '', rPath] = r
+  const [, gScheme, gHost = ''] = g
+  const [, rScheme, rHost = ''] = r
   const schemeOk =
     gScheme === rScheme || (gScheme === '*' && ['http', 'https', 'ws', 'wss'].includes(rScheme))
   const gh = gHost.toLowerCase()
@@ -60,11 +60,7 @@ export function originPatternCovers(granted: string, requested: string): boolean
     gh === '*' ||
     gh === rh ||
     (gh.startsWith('*.') && (rh === gh.slice(2) || rh.endsWith(gh.slice(1))))
-  const pathOk =
-    gPath === rPath ||
-    gPath === '/*' ||
-    (!rPath.includes('*') && matchesExtensionMatchPattern(`https://x${gPath}`, `https://x${rPath}`))
-  return schemeOk && hostOk && pathOk
+  return schemeOk && hostOk
 }
 
 function covered(origin: string, patterns: string[]): boolean {
