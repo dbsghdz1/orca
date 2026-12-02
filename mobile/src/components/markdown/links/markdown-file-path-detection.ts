@@ -154,7 +154,7 @@ export function detectFilePathSegments(text: string): FilePathSegment[] {
     const candidate = match[0]
     // Exclude scheme/domain/preceding-slash URL remnants; genuine absolute path’s leading slash is already in match.
     const prev = match.index > 0 ? text[match.index - 1]! : ''
-    if (prev === ':' || prev === '/' || prev === '\\' || /[\w.@]/.test(prev)) {
+    if (prev === ':' || prev === '/' || prev === '\\' || /[\w.@\])}]/.test(prev)) {
       continue
     }
     if (!isOpenablePath(candidate)) {
