@@ -102,8 +102,13 @@ export function browserExtensionHostPatterns(
   return effectiveBrowserExtensionPermissions(manifest, state).origins
 }
 
+function withAnyPath(pattern: string): string {
+  const match = PATTERN.exec(pattern)
+  return match ? `${match[1]}://${match[2] ?? ''}/*` : pattern
+}
+
 export function hasBrowserExtensionHostPermission(patterns: string[], url: string): boolean {
-  return patterns.some((pattern) => matchesExtensionMatchPattern(pattern, url))
+  return patterns.some((pattern) => matchesExtensionMatchPattern(withAnyPath(pattern), url))
 }
 
 const NOT_IN_MANIFEST = 'Only permissions specified in the manifest may be requested.'
