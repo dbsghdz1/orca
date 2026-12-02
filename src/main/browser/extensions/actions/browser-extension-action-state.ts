@@ -133,7 +133,7 @@ export function readManifestActionDefaults(
   const popup = action?.default_popup
   return {
     title: typeof title === 'string' && title.length > 0 ? title : extensionName,
-    popup: typeof popup === 'string' ? popup : '',
+    popup: typeof popup === 'string' ? popup.replace(/^\/+/, '') : '',
     badgeText: '',
     badgeBackgroundColor: null,
     badgeTextColor: null,
