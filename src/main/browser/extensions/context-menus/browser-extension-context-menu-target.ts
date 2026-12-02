@@ -97,26 +97,33 @@ function matchesAny(patterns: string[] | undefined, url: string | undefined): bo
   )
 }
 
+const MEDIA_CONTEXTS = new Set(['image', 'video', 'audio'])
+
+function contextApplies(
+  item: StoredContextMenuItem,
+  context: string,
+  target: ContextMenuTarget
+): boolean {
+  if (!target.contexts.has(context)) {
+    return false
+  }
+  if (context === 'link') {
+    return matchesAny(item.targetUrlPatterns, target.linkUrl)
+  }
+  return !MEDIA_CONTEXTS.has(context) || matchesAny(item.targetUrlPatterns, target.srcUrl)
+}
+
 function itemApplies(item: StoredContextMenuItem, target: ContextMenuTarget): boolean {
   if (!item.visible) {
     return false
   }
   const contextMatches =
-    item.contexts.includes('all') || item.contexts.some((context) => target.contexts.has(context))
+    item.contexts.includes('all') ||
+    item.contexts.some((context) => contextApplies(item, context, target))
   if (!contextMatches) {
     return false
   }
-  if (!matchesAny(item.documentUrlPatterns, target.frameUrl ?? target.pageUrl)) {
-    return false
-  }
-  if (item.targetUrlPatterns) {
-    for (const url of [target.linkUrl, target.srcUrl]) {
-      if (url && !matchesAny(item.targetUrlPatterns, url)) {
-        return false
-      }
-    }
-  }
-  return true
+  return matchesAny(item.documentUrlPatterns, target.frameUrl ?? target.pageUrl)
 }
 
 const MAX_SELECTION_IN_TITLE = 50
