@@ -78,7 +78,7 @@ function fileNameParam(name: string): string {
   const clean = oneLine(name).replace(/[\\/]/g, '_')
   return ASCII.test(clean)
     ? `filename="${clean.replace(/["\\]/g, '\\$&')}"`
-    : `filename*=UTF-8''${encodeURIComponent(clean)}`
+    : `filename*=UTF-8''${encodeURIComponent(clean).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)}`
 }
 
 function mimeTypeOf(attachment: MimeAttachment): string {
