@@ -7,7 +7,7 @@ export function htmlToText(html: string): string {
       .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, '')
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/(p|div|li|tr|h[1-6]|blockquote)>/gi, '\n')
-      .replace(/<li[^>]*>/gi, '- ')
+      .replace(/<li\b[^>]*>/gi, '- ')
       .replace(/<[^>]+>/g, '')
       // A plain space, not U+00A0, so the line-end trim below strips it.
       .replace(/&nbsp;/gi, ' ')

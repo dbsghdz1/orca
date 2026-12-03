@@ -10,4 +10,12 @@ describe('htmlToText', () => {
       )
     ).toBe('Outlook’s — dash — � — &x &nbsp;')
   })
+
+  it('reads only <li> as a list item, not <link>', () => {
+    expect(
+      htmlToText(
+        '<link rel="stylesheet" href="https://fonts.example/a.css"><p>Hi</p><ul><li>One</li></ul>'
+      )
+    ).toBe('Hi\n- One')
+  })
 })
