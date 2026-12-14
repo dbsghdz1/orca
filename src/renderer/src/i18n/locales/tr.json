@@ -31205,7 +31205,8 @@
         "deleted": "Bu öğe silindi.",
         "loading": "Öğe yükleniyor…",
         "subWhere": "Öğe {{number}} · {{chat}}",
-        "moreLinks": "{{count}} bağlantı daha"
+        "moreLinks_one": "{{count}} bağlantı daha",
+        "moreLinks_other": "{{count}} bağlantı daha"
       },
       "activity": {
         "linked": "{{links}} bağlantılarını bağladı",

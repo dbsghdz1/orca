@@ -32187,7 +32187,9 @@
         "showEarlier": "Mostrar anteriores",
         "place": "{{index}} / {{total}}",
         "deleted": "Este item foi excluído.",
-        "moreLinks": "Mais {{count}} links"
+        "moreLinks_one": "Mais {{count}} link",
+        "moreLinks_other": "Mais {{count}} links",
+        "moreLinks_many": "Mais {{count}} links"
       },
       "activity": {
         "linked": "vinculou {{links}}",

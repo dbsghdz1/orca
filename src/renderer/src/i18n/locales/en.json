@@ -33684,7 +33684,8 @@
         "firstItem": "First item",
         "lastItem": "Last item",
         "deleted": "This item was deleted.",
-        "moreLinks": "{{count}} more links",
+        "moreLinks_one": "{{count}} more link",
+        "moreLinks_other": "{{count}} more links",
         "loading": "Loading item…"
       },
       "loading": "Loading items…",

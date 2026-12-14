@@ -114,7 +114,8 @@ function LinkChips({
               variant="outline"
               size="xs"
               aria-label={t('bots.items.view.moreLinks', '{{count}} more links', {
-                count: rest
+                count: rest,
+                defaultValue_one: '{{count}} more link'
               })}
             >
               <span className="tabular-nums">+{rest}</span>

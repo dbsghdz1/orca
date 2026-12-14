@@ -1944,6 +1944,10 @@
       "stale": {
         "confirm_one": "Cancel {{count}} stale item?",
         "confirm_other": "Cancel {{count}} stale items?"
+      },
+      "view": {
+        "moreLinks_one": "{{count}} more link",
+        "moreLinks_other": "{{count}} more links"
       }
     },
     "new": {
