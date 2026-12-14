@@ -9,6 +9,15 @@ export const TELEGRAM_REPLY_DOCUMENT_THRESHOLD_BYTES = 12 * 1024
 export const TELEGRAM_REPLY_DOCUMENT_MAX_CHUNKS = 3
 
 const SAFE_LINK_PROTOCOL = /^(?:https?:|tg:)/i
+const WINDOWS_PATH_RE =
+  /(?:(?<![A-Za-z0-9])[A-Za-z]:\\|(?<![^\s(*_~"'[=,:])\\\\[A-Za-z0-9._-]+\\)[^\s<>()]*/
+const BARE_URL_RE = /(?<![A-Za-z0-9])https?:\/\/[^\s<>()[\]]+/
+const ESCAPED_PUNCTUATION_RE = /\\([\\`*_{}[\]()#+\-.!~|<>$%&])/
+const LITERAL_OR_ESCAPE_RE = new RegExp(
+  `${WINDOWS_PATH_RE.source}|${BARE_URL_RE.source}|${ESCAPED_PUNCTUATION_RE.source}`,
+  'gi'
+)
+const ESCAPED_DELIMITERS = '*_~'
 
 export function escapeTelegramHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -27,10 +36,11 @@ function formatInlineMarkdown(raw: string): string {
   })
   const linkPlaceholders: string[] = []
   text = replaceInlineLinks(text, (label, url, rawUrl) => {
-    if (!SAFE_LINK_PROTOCOL.test(url)) {
-      return `${label} (${rawUrl})`
-    }
     const idx = linkPlaceholders.length
+    if (!SAFE_LINK_PROTOCOL.test(url)) {
+      linkPlaceholders.push(escapeTelegramHtml(rawUrl))
+      return `${label} (\uE000LINK${idx}\uE001)`
+    }
     linkPlaceholders.push(`<a href="${escapeAttr(url)}">${formatInlineEmphasis(label)}</a>`)
     return `\uE000LINK${idx}\uE001`
   })
@@ -46,14 +56,24 @@ function formatInlineMarkdown(raw: string): string {
   return text
 }
 
+function unescapePunctuation(raw: string): string {
+  return raw.replace(LITERAL_OR_ESCAPE_RE, (match, escaped: string | undefined) => {
+    if (escaped === undefined) {
+      return match
+    }
+    const delimiter = ESCAPED_DELIMITERS.indexOf(escaped)
+    return delimiter === -1 ? escaped : `\uE000ESC${delimiter}\uE001`
+  })
+}
+
 function formatInlineEmphasis(raw: string): string {
-  let out = escapeTelegramHtml(raw)
+  let out = escapeTelegramHtml(unescapePunctuation(raw))
   // Why: CommonMark emphasis needs a delimiter that touches text, so `2 * 3 * 4` stays literal.
   out = out.replace(/\*\*(?=[^\s*])((?:(?!\*\*).)+)(?<=\S)\*\*/g, '<b>$1</b>')
   out = out.replace(/~~(?=\S)((?:(?!~~).)+)(?<=\S)~~/g, '<s>$1</s>')
   out = out.replace(/(^|[\s(])\*(?=\S)([^*\n]+)(?<=\S)\*(?=$|[\s).,!?:;])/g, '$1<i>$2</i>')
   out = out.replace(/(^|[\s(])_(?=\S)([^_\n]+)(?<=\S)_(?=$|[\s).,!?:;])/g, '$1<i>$2</i>')
-  return out
+  return out.replace(/\uE000ESC(\d)\uE001/g, (_m, i: string) => ESCAPED_DELIMITERS[Number(i)] ?? '')
 }
 
 function parseTableRow(line: string): string[] {

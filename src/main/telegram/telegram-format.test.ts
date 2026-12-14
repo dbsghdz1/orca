@@ -74,6 +74,18 @@ describe('telegram-format', () => {
     expect(markdownToTelegramHtml('***bold italic***')).toBe('<i><b>bold italic</b></i>')
   })
 
+  it('removes the backslash from escaped punctuation and leaves paths and URLs as written', () => {
+    expect(
+      markdownToTelegramHtml('snake\\_case costs \\$5, \\*one\\*, \\_two\\_ and \\~\\~three\\~\\~')
+    ).toBe('snake_case costs $5, *one*, _two_ and ~~three~~')
+    const literal =
+      'C:\\Users\\me\\.config, \\\\server\\share\\.cache and https://example.com/a\\_b'
+    expect(markdownToTelegramHtml(literal)).toBe(literal)
+    expect(markdownToTelegramHtml('[notes\\_v2](.\\docs\\.config)')).toBe(
+      'notes_v2 (.\\docs\\.config)'
+    )
+  })
+
   it('splits long HTML under 4,096 chars and balances open <pre><code> tags across chunks', () => {
     const codeLines = Array.from({ length: 120 }, (_, i) => `line_${i} = "value_${i}_abcdef"`).join(
       '\n'
@@ -191,7 +203,7 @@ describe('telegram-format', () => {
       '[see <a href="https://a.example/d">docs</a>'
     )
     expect(markdownToTelegramHtml('[a\\[b](https://a.example)')).toBe(
-      '<a href="https://a.example">a\\[b</a>'
+      '<a href="https://a.example">a[b</a>'
     )
     expect(markdownToTelegramHtml('[log](C:\\logs\\(old)\\a.txt)')).toBe(
       'log (C:\\logs\\(old)\\a.txt)'
