@@ -198,6 +198,12 @@ describe('telegram-format', () => {
     )
   })
 
+  it('links an image by its alt text without leaving the image marker', () => {
+    expect(markdownToTelegramHtml('Chart: ![latency](https://example.com/latency.png)')).toBe(
+      'Chart: <a href="https://example.com/latency.png">latency</a>'
+    )
+  })
+
   it('never cuts a surrogate pair or an opening tag when chunking', () => {
     const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
     const emoji = chunkTelegramHtml(`x${'😀'.repeat(2050)}`)

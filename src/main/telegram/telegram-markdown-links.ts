@@ -8,6 +8,7 @@ const DESTINATION_STOP_RE = /[\s\uE000]/g
 const PAREN_OR_ESCAPE_RE = /\\[^]|[()]/g
 // Only `\(`/`\)` are undone; other backslashes in hrefs stay literal, as before.
 const ESCAPED_PAREN_RE = /\\([()])/g
+const IMAGE_MARKER_RE = /!(?<=(?:^|[^\\])(?:\\\\)*!)$/
 
 /** Maps each unescaped `(` to its balanced `)` in one pass. */
 function matchParens(text: string): Map<number, number> {
@@ -54,7 +55,10 @@ export function replaceInlineLinks(
     }
     const rawUrl = text.slice(destStart, close)
     const url = rawUrl.replace(ESCAPED_PAREN_RE, '$1')
-    parts.push(text.slice(last, match.index), onLink(match[1] ?? '', url, rawUrl))
+    parts.push(
+      text.slice(last, match.index).replace(IMAGE_MARKER_RE, ''),
+      onLink(match[1] ?? '', url, rawUrl)
+    )
     last = close + 1
   }
   parts.push(text.slice(last))
